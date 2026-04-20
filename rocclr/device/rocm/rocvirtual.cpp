@@ -3247,9 +3247,9 @@ bool VirtualGPU::submitKernelInternal(const amd::NDRangeContainer& sizes,
           auto kSentinel = *reinterpret_cast<volatile int*>(dev().info().hdpMemFlushCntl);
         } else if (kernArgImpl == KernelArgImpl::DeviceKernelArgsReadback &&
                    argSize != 0) {
-          _mm_sfence();
+          __atomic_thread_fence(__ATOMIC_RELEASE);
           *(argBuffer + argSize - 1) = *(parameters + argSize - 1);
-          _mm_mfence();
+          __atomic_thread_fence(__ATOMIC_SEQ_CST);
           auto kSentinel = *reinterpret_cast<volatile unsigned char*>(
               argBuffer + argSize - 1);
         }

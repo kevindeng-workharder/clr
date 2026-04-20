@@ -20,6 +20,17 @@
 
 #pragma once
 
+#ifdef ROCCLR_NO_GL_INTEROP
+// Minimal stub when OpenGL is not available
+namespace amd {
+class GLFunctions {
+public:
+  bool init(intptr_t a = 0, intptr_t b = 0) { return false; }
+  bool isInitialized() const { return false; }
+};
+} // namespace amd
+#else
+
 #ifdef _WIN32
 #include <windows.h>
 #else //!_WIN32
@@ -421,4 +432,6 @@ getCLFormatFromGL(
 );
 
 } //namespace amd
+
+#endif // ROCCLR_NO_GL_INTEROP
 

@@ -1961,7 +1961,7 @@ bool Device::globalFreeMemory(size_t* freeMemory) const {
 
 bool Device::bindExternalDevice(uint flags, void* const gfxDevice[], void* gfxContext,
                                 bool validateOnly) {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(ROCCLR_NO_GL_INTEROP)
   return false;
 #else
   if ((flags & amd::Context::GLDeviceKhr) == 0) return false;

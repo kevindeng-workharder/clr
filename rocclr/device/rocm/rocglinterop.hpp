@@ -20,6 +20,10 @@
 
 #pragma once
 
+#ifdef ROCCLR_NO_GL_INTEROP
+// Empty stub - GL interop disabled
+#else
+
 #ifndef WITHOUT_HSA_BACKEND
 
 #ifndef _WIN32
@@ -133,3 +137,4 @@ bool Export(mesa_glinterop_export_in& in, mesa_glinterop_export_out& out, MESA_I
 }
 
 #endif /*WITHOUT_HSA_BACKEND*/
+#endif /*ROCCLR_NO_GL_INTEROP*/

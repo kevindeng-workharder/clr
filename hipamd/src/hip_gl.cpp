@@ -18,6 +18,20 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE. */
 
+#ifdef ROCCLR_NO_GL_INTEROP
+// Stubs for GL interop - not available on this platform
+#include "hip/hip_runtime.h"
+namespace hip {
+hipError_t hipGraphicsUnregisterResource(hipGraphicsResource_t r) { return hipErrorNotSupported; }
+hipError_t hipGraphicsMapResources(int c, hipGraphicsResource_t* r, hipStream_t s) { return hipErrorNotSupported; }
+hipError_t hipGraphicsUnmapResources(int c, hipGraphicsResource_t* r, hipStream_t s) { return hipErrorNotSupported; }
+hipError_t hipGraphicsResourceGetMappedPointer(void** p, size_t* sz, hipGraphicsResource_t r) { return hipErrorNotSupported; }
+hipError_t hipGraphicsSubResourceGetMappedArray(hipArray_t* a, hipGraphicsResource_t r, unsigned i, unsigned l) { return hipErrorNotSupported; }
+hipError_t hipGraphicsGLRegisterBuffer(hipGraphicsResource_t* r, unsigned b, unsigned f) { return hipErrorNotSupported; }
+hipError_t hipGraphicsGLRegisterImage(hipGraphicsResource_t* r, unsigned i, unsigned t, unsigned f) { return hipErrorNotSupported; }
+hipError_t hipGLGetDevices(unsigned* cnt, int* devs, unsigned max, hipGLDeviceList list) { return hipErrorNotSupported; }
+} // namespace hip
+#else
 #include "top.hpp"
 #include "hip/hip_runtime.h"
 #include "hip/hip_gl_interop.h"
@@ -771,3 +785,4 @@ hipError_t hipGraphicsUnregisterResource(hipGraphicsResource_t resource) {
   HIP_RETURN(hipSuccess);
 }
 } // namespace hip
+#endif // !ROCCLR_NO_GL_INTEROP

@@ -443,9 +443,17 @@ hipError_t GraphExec::CaptureAQLPackets() {
                  kernarg_pool_size_graph_ != 0) {
         address dev_ptr = kernarg_pool_graph_ + kernarg_pool_size_graph_;
         auto kSentinel = *reinterpret_cast<volatile unsigned char*>(dev_ptr - 1);
-        _mm_sfence();
+#if defined(__x86_64__) || defined(_M_X64)
+        __atomic_thread_fence(__ATOMIC_RELEASE);
+#else
+        __atomic_thread_fence(__ATOMIC_RELEASE);
+#endif
         *(dev_ptr - 1) = kSentinel;
-        _mm_mfence();
+#if defined(__x86_64__) || defined(_M_X64)
+        __atomic_thread_fence(__ATOMIC_SEQ_CST);
+#else
+        __atomic_thread_fence(__ATOMIC_SEQ_CST);
+#endif
         kSentinel = *reinterpret_cast<volatile unsigned char*>(dev_ptr - 1);
       }
     }

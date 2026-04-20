@@ -135,9 +135,11 @@ bool Settings::create(bool fullProfile, const amd::Isa& isa,
   enableExtension(ClAmdMediaOps2);
   enableExtension(ClKhrImage2dFromBuffer);
 
+#ifndef ROCCLR_NO_GL_INTEROP
   if (MesaInterop::Supported()) {
     enableExtension(ClKhrGlSharing);
   }
+#endif
 
   // Enable platform extension
   enableExtension(ClAmdDeviceAttributeQuery);

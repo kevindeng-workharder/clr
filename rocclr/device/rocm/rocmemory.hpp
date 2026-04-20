@@ -26,7 +26,9 @@
 #include "platform/memory.hpp"
 #include "utils/debug.hpp"
 #include "device/rocm/rocdevice.hpp"
+#ifndef ROCCLR_NO_GL_INTEROP
 #include "device/rocm/rocglinterop.hpp"
+#endif
 
 namespace amd::roc {
 class Memory : public device::Memory {
@@ -130,10 +132,12 @@ class Memory : public device::Memory {
   virtual void destroy() = 0;
   hsa_status_t interopMapBuffer(int fd);
 
+#ifndef ROCCLR_NO_GL_INTEROP
   // Place interop object into HSA's flat address space
   bool createInteropBuffer(GLenum targetType, int miplevel);
 
   void destroyInteropBuffer();
+#endif
 
   // Pointer to the device associated with this memory object.
   const roc::Device& dev_;

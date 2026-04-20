@@ -231,8 +231,9 @@ hsa_status_t Memory::interopMapBuffer(int fd) {
 
 // Setup an interop buffer (dmabuf handle) as an OpenCL buffer
 // ================================================================================================
+#ifndef ROCCLR_NO_GL_INTEROP
 bool Memory::createInteropBuffer(GLenum targetType, int miplevel) {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(ROCCLR_NO_GL_INTEROP)
   return false;
 #else
   assert(owner()->isInterop() && "Object is not an interop object.");
@@ -288,13 +289,16 @@ bool Memory::createInteropBuffer(GLenum targetType, int miplevel) {
   return true;
 #endif
 }
+#endif // !ROCCLR_NO_GL_INTEROP
 
+#ifndef ROCCLR_NO_GL_INTEROP
 void Memory::destroyInteropBuffer() {
   assert(kind_ == MEMORY_KIND_INTEROP && "Memory must be interop type.");
   hsa_amd_interop_unmap_buffer(interop_deviceMemory_);
   ClPrint(amd::LOG_DEBUG, amd::LOG_MEM, "Unmap GL memory %p", deviceMemory_);
   deviceMemory_ = nullptr;
 }
+#endif
 
 bool Memory::pinSystemMemory(void* hostPtr, size_t size) {
   size_t pinAllocSize;
@@ -636,7 +640,10 @@ void Buffer::destroy() {
   }
 
   if (kind_ == MEMORY_KIND_INTEROP) {
+    
+#ifndef ROCCLR_NO_GL_INTEROP
     destroyInteropBuffer();
+#endif
     return;
   }
 
@@ -889,7 +896,11 @@ bool Buffer::create(bool alloc_local) {
       if (status != HSA_STATUS_SUCCESS) return false;
       return true;
     } else if (glObject != nullptr) {
+      #ifndef ROCCLR_NO_GL_INTEROP
       return createInteropBuffer(GL_ARRAY_BUFFER,0);
+#else
+      return false;
+#endif
     }
   }
   if (nullptr != owner()->parent()) {
@@ -1180,6 +1191,10 @@ void Image::populateImageDescriptor() {
 }
 
 bool Image::createInteropImage() {
+#ifdef ROCCLR_NO_GL_INTEROP
+  return false;
+}
+#else
   auto obj = owner()->getInteropObj()->asGLObject();
   assert(obj->getCLGLObjectType() != CL_GL_OBJECT_BUFFER &&
          "Non-image OpenGL object used with interop image API.");
@@ -1223,6 +1238,7 @@ bool Image::createInteropImage() {
 
   return true;
 }
+#endif // !ROCCLR_NO_GL_INTEROP
 
 bool Image::create(bool alloc_local) {
   if (owner()->parent() != nullptr) {
@@ -1503,7 +1519,10 @@ void Image::destroy() {
   amdImageDesc_ = nullptr;
 
   if (kind_ == MEMORY_KIND_INTEROP) {
+    
+#ifndef ROCCLR_NO_GL_INTEROP
     destroyInteropBuffer();
+#endif
     return;
   }
 

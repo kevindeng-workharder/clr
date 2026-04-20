@@ -38,7 +38,9 @@
 #include "device/rocm/rocvirtual.hpp"
 #include "device/rocm/rocdefs.hpp"
 #include "device/rocm/rocprintf.hpp"
+#ifndef ROCCLR_NO_GL_INTEROP
 #include "device/rocm/rocglinterop.hpp"
+#endif
 
 #include "hsa/hsa.h"
 #include "hsa/hsa_ext_image.h"

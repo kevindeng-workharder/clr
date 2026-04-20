@@ -218,6 +218,7 @@ int Context::create(const intptr_t* properties) {
   // if the context passed in is null, it's the GL interop case and we need to get the current context
   if (info_.hCtx_ == nullptr) {
     if (info_.flags_ & GLDeviceKhr) {
+#ifndef ROCCLR_NO_GL_INTEROP
       // Init context for GL interop
       if (glenv_ == NULL) {
         HMODULE h = (HMODULE)Os::loadLibrary(
@@ -238,6 +239,7 @@ int Context::create(const intptr_t* properties) {
 #endif
         }
       }
+#endif // !ROCCLR_NO_GL_INTEROP
 
       struct Element {
         intptr_t name;
@@ -282,6 +284,7 @@ int Context::create(const intptr_t* properties) {
     }
   } else {
     if (info_.flags_ & GLDeviceKhr) {
+#ifndef ROCCLR_NO_GL_INTEROP
       if (glenv_ == NULL) {
         HMODULE h = (HMODULE)Os::loadLibrary(
 #ifdef _WIN32
@@ -300,6 +303,9 @@ int Context::create(const intptr_t* properties) {
         glenv_ = NULL;
         result = CL_INVALID_GL_SHAREGROUP_REFERENCE_KHR;
       }
+#else
+      result = CL_INVALID_GL_SHAREGROUP_REFERENCE_KHR;
+#endif // !ROCCLR_NO_GL_INTEROP
     }
   }
 

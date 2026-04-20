@@ -35,7 +35,11 @@ if(NUMA_FOUND)
   target_link_libraries(rocclr PUBLIC ${NUMA_LIBRARIES})
 endif()
 
-find_package(OpenGL REQUIRED)
+find_package(OpenGL QUIET)
+if(NOT OPENGL_FOUND)
+  message(STATUS "OpenGL not found - GL interop disabled")
+  target_compile_definitions(rocclr PUBLIC ROCCLR_NO_GL_INTEROP)
+endif()
 
 target_sources(rocclr PRIVATE
   ${ROCCLR_SRC_DIR}/device/rocm/rocappprofile.cpp
@@ -43,7 +47,7 @@ target_sources(rocclr PRIVATE
   ${ROCCLR_SRC_DIR}/device/rocm/rocblitcl.cpp
   ${ROCCLR_SRC_DIR}/device/rocm/roccounters.cpp
   ${ROCCLR_SRC_DIR}/device/rocm/rocdevice.cpp
-  ${ROCCLR_SRC_DIR}/device/rocm/rocglinterop.cpp
+  # ${ROCCLR_SRC_DIR}/device/rocm/rocglinterop.cpp  # disabled - no OpenGL on RISC-V
   ${ROCCLR_SRC_DIR}/device/rocm/rockernel.cpp
   ${ROCCLR_SRC_DIR}/device/rocm/rocmemory.cpp
   ${ROCCLR_SRC_DIR}/device/rocm/rocprintf.cpp
